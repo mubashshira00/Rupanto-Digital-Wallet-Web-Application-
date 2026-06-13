@@ -1,0 +1,182 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rupanto</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#home"><span class="brand-mark">R</span><span>Rupanto</span></a>
+      <nav class="nav-links">
+        <a href="/dashboard.html">Dashboard</a>
+        <a href="#offers">Check Bonus</a>
+        <a href="/transactions.html">Transactions</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-cta" href="/login.html">Login</a>
+        <div class="more-menu">
+          <button class="more-button" type="button" aria-label="Open menu" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <div class="more-panel" id="morePanel">
+            <a href="#offers">Offers</a>
+            <a href="#services">Services</a>
+            <a href="#new">What&apos;s New</a>
+            <button type="button" id="manageBonusBtn">Manage Bonuses</button>
+            <button type="button" class="openOtherServicesManager">Manage Other Services</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-copy">
+          <p class="eyebrow">Digital wallet for everyday Bangladesh</p>
+          <h1>Fast, secure payments from one simple app</h1>
+          <p class="hero-text">Send money, recharge mobile, pay bills, shop, save, and manage daily transactions with confidence.</p>
+          <div class="hero-actions">
+            <a class="primary-button" href="/register.html">Create Account</a>
+            <a class="secondary-button" href="/dashboard.html">Open Dashboard</a>
+            <a class="secondary-button" href="/transactions.html">View Transactions</a>
+          </div>
+          <div class="trust-row"><span>24/7 Access</span><span>Password Login</span><span>Transaction History</span></div>
+        </div>
+        <div class="phone-scene">
+          <div class="phone">
+            <div class="phone-top"></div>
+            <div class="app-card balance-card"><span>Available Balance</span><strong>Tk 0.00</strong></div>
+            <div class="quick-grid"><a href="/dashboard.html#send">Send</a><a href="/dashboard.html#recharge">Recharge</a><a href="/qr-scanner.html">Pay</a><a href="/dashboard.html#cashout">Cash Out</a></div>
+            <div class="app-card mini-list"><span>Recent Activity</span><p>Electricity bill paid</p><p>Mobile recharge complete</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="offer-band" id="offers">
+        <div class="section-heading"><p class="eyebrow">Today&apos;s bonus</p><h2>Check today&apos;s Rupanto bonus</h2><p>Open an account, complete activities, and check the current rewards you can unlock.</p></div>
+        <div class="offer-grid" id="bonusGrid"></div>
+      </section>
+
+      <section class="services-section" id="services">
+        <div class="section-heading"><p class="eyebrow">All-in-one wallet</p><h2>One app that does it all</h2><p>From daily needs to bigger plans, keep every transaction close at hand.</p></div>
+        <div class="service-grid" id="serviceGrid"></div>
+      </section>
+
+      <section class="new-section" id="new">
+        <div class="section-heading align-left"><p class="eyebrow">What&apos;s new</p><h2>Smarter updates for your digital wallet</h2><p>Stay informed about new features, security improvements, and exclusive Rupanto offers.</p></div>
+        <div class="feature-list">
+          <article class="feature-item active"><span>New Feature</span><h3>QR Payment Support</h3><p>Pay merchants instantly using QR scanning.</p><a class="feature-link" href="/qr-payment.html">Try Now</a></article>
+          <article class="feature-item"><span>Security Update</span><h3>OTP Verification Added</h3><p>Extra account protection for safer transactions.</p><a class="feature-link" href="/security-update.html">Learn More</a></article>
+          <article class="feature-item"><span>Limited Offer</span><h3>Zero Transfer Fee Week</h3><p>Enjoy free wallet transfers for a limited time.</p><a class="feature-link" href="#offers">View Offer</a></article>
+        </div>
+      </section>
+
+      <section class="join-section"><div><p class="eyebrow">Join now</p><h2>Open your account right now</h2><p>Download the app, verify your identity, and follow a few simple steps to get started.</p></div><a class="primary-button" href="/register.html">Create Account</a></section>
+
+      <section class="faq-section"><div class="section-heading"><p class="eyebrow">FAQ</p><h2>Want to know more?</h2></div><div class="faq-list"><button class="faq-question">Where can I see offer details?<span>+</span></button><div class="faq-answer">Offer details are available inside the app after registration.</div><button class="faq-question">How do I open an account?<span>+</span></button><div class="faq-answer">Install the app, enter your phone number, verify identity, and create a secure PIN.</div></div></section>
+    </main>
+
+    <button class="other-services-fab" id="otherServicesFab" type="button" aria-label="Open other services">
+      <span class="other-services-mark">OS</span>
+      <span>Other Services</span>
+    </button>
+
+    <div class="other-services-panel" id="otherServicesPanel" aria-hidden="true">
+      <div class="other-services-header">
+        <div>
+          <p class="eyebrow">More tools</p>
+          <h2>Other Services</h2>
+        </div>
+        <button type="button" id="closeOtherServices" aria-label="Close other services">&times;</button>
+      </div>
+      <div class="other-services-grid" id="otherServicesGrid"></div>
+      <button class="secondary-button manage-other-services" type="button" id="manageOtherServicesBtn">Manage Other Services</button>
+    </div>
+
+    <div class="bonus-modal" id="bonusModal" aria-hidden="true">
+      <div class="bonus-dialog" role="dialog" aria-modal="true" aria-labelledby="bonusModalTitle">
+        <div class="bonus-dialog-header">
+          <div>
+            <p class="eyebrow">Bonus setup</p>
+            <h2 id="bonusModalTitle">Manage welcome bonuses</h2>
+          </div>
+          <button class="bonus-close" type="button" id="closeBonusModal" aria-label="Close bonus manager">&times;</button>
+        </div>
+
+        <form class="bonus-form" id="bonusForm">
+          <input type="hidden" name="id" id="bonusId">
+          <div>
+            <label for="bonusAmount">Amount text</label>
+            <input id="bonusAmount" name="amount" placeholder="Tk25" required>
+          </div>
+          <div>
+            <label for="bonusTitle">Title</label>
+            <input id="bonusTitle" name="title" placeholder="Account Bonus" required>
+          </div>
+          <div>
+            <label for="bonusDescription">Description</label>
+            <textarea id="bonusDescription" name="description" rows="3" placeholder="Explain how users can get this bonus" required></textarea>
+          </div>
+          <div>
+            <label for="bonusLink">Action link</label>
+            <input id="bonusLink" name="link" placeholder="/register.html">
+          </div>
+          <div class="bonus-form-actions">
+            <button class="primary-button" type="submit">Save Bonus</button>
+            <button class="secondary-button" type="button" id="clearBonusForm">Clear</button>
+            <button class="secondary-button" type="button" id="resetBonuses">Reset Defaults</button>
+          </div>
+        </form>
+
+        <div class="bonus-list" id="bonusList"></div>
+      </div>
+    </div>
+
+    <div class="bonus-modal" id="otherServicesModal" aria-hidden="true">
+      <div class="bonus-dialog" role="dialog" aria-modal="true" aria-labelledby="otherServicesModalTitle">
+        <div class="bonus-dialog-header">
+          <div>
+            <p class="eyebrow">Service setup</p>
+            <h2 id="otherServicesModalTitle">Manage other services</h2>
+          </div>
+          <button class="bonus-close" type="button" id="closeOtherServicesModal" aria-label="Close other services manager">&times;</button>
+        </div>
+
+        <form class="bonus-form" id="otherServiceForm">
+          <input type="hidden" name="id" id="otherServiceId">
+          <div>
+            <label for="otherServiceShort">Small logo text</label>
+            <input id="otherServiceShort" name="shortName" maxlength="3" placeholder="TT" required>
+          </div>
+          <div>
+            <label for="otherServiceTitle">Service name</label>
+            <input id="otherServiceTitle" name="title" placeholder="Travel Ticket" required>
+          </div>
+          <div>
+            <label for="otherServiceDescription">Description</label>
+            <textarea id="otherServiceDescription" name="description" rows="3" placeholder="Book bus, train, or flight tickets" required></textarea>
+          </div>
+          <div>
+            <label for="otherServiceLink">Action link</label>
+            <input id="otherServiceLink" name="link" placeholder="/dashboard.html">
+          </div>
+          <div class="bonus-form-actions">
+            <button class="primary-button" type="submit">Save Service</button>
+            <button class="secondary-button" type="button" id="clearOtherServiceForm">Clear</button>
+            <button class="secondary-button" type="button" id="resetOtherServices">Reset Defaults</button>
+          </div>
+        </form>
+
+        <div class="bonus-list" id="otherServicesList"></div>
+      </div>
+    </div>
+
+    <footer class="site-footer"><div><a class="brand" href="#home"><span class="brand-mark">R</span><span>Rupanto</span></a><p>Fast, secure, and convenient mobile payment services for everyday transactions.</p></div><div class="footer-links"><a href="#services">Services</a><a href="/dashboard.html">Dashboard</a><a href="/transactions.html">Transactions</a><a href="#offers">Campaigns</a></div></footer>
+    <script src="/app.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

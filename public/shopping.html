@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shopping Scan Code - Rupanto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="app-style.css">
+    <style>
+      #shoppingQrCode{display:grid;min-height:260px;place-items:center;border:1px dashed #b9f5dc;border-radius:8px;background:#fff}
+      #shoppingQrCode canvas,#shoppingQrCode img{max-width:240px!important;max-height:240px!important}
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="/index.html">Rupanto</a>
+        <div class="ms-auto d-flex gap-2">
+          <a class="btn btn-light btn-sm" href="/qr-scanner.html">Use Scan Code</a>
+          <a class="btn btn-outline-light btn-sm" href="/dashboard.html">Dashboard</a>
+        </div>
+      </div>
+    </nav>
+    <main class="container page-shell">
+      <div class="row g-4 align-items-start">
+        <div class="col-lg-5">
+          <div class="card stat-card">
+            <div class="card-body p-4">
+              <p class="text-uppercase text-green fw-bold mb-2">Shopping Payment</p>
+              <h1 class="h3 fw-bold mb-3">Create Shopping Scan Code</h1>
+              <p class="text-muted">Generate a scan code for a shopping order. The customer can use the code to pay from Rupanto.</p>
+              <div id="alertBox"></div>
+              <form id="shoppingCodeForm">
+                <div class="mb-3">
+                  <label class="form-label">Shop Phone</label>
+                  <input class="form-control" name="merchantPhone" placeholder="Registered shop phone" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Amount</label>
+                  <input class="form-control" name="amount" type="number" min="1" step="1" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Order Note</label>
+                  <input class="form-control" name="note" placeholder="Shopping order or invoice">
+                </div>
+                <button class="btn btn-green w-100" type="submit">Generate Scan Code</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="card stat-card">
+            <div class="card-body p-4">
+              <h2 class="h4 fw-bold mb-3">Customer Scan Code</h2>
+              <div id="shoppingQrCode"><span class="text-muted">Scan code will appear here</span></div>
+              <label class="form-label mt-4">Scan Code Text</label>
+              <textarea class="form-control" id="shoppingPayload" rows="2" readonly placeholder="Generated scan code text will show here"></textarea>
+              <div class="d-flex flex-wrap gap-2 mt-3">
+                <button class="btn btn-outline-secondary" id="copyShoppingCode" type="button">Copy Scan Code</button>
+                <a class="btn btn-green disabled" id="useShoppingCode" href="/qr-scanner.html" aria-disabled="true">Use Scan Code</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="app.js"></script>
+    <script>
+      const shoppingQrCode = document.querySelector("#shoppingQrCode");
+      const shoppingPayload = document.querySelector("#shoppingPayload");
+      const useShoppingCode = document.querySelector("#useShoppingCode");
+
+      document.querySelector("#shoppingCodeForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = Object.fromEntries(new FormData(event.target).entries());
+        const amount = Number(form.amount);
+        if (!Number.isInteger(amount) || amount <= 0) {
+          showAlert("Amount must be a whole taka amount greater than 0", "danger");
+          return;
+        }
+
+        const note = encodeURIComponent((form.note || "Shopping order payment").trim());
+        const payload = `RUPANTO:${form.merchantPhone.trim()}:${amount}:${note}`;
+        shoppingPayload.value = payload;
+        shoppingQrCode.innerHTML = "";
+        new QRCode(shoppingQrCode, {
+          text: payload,
+          width: 240,
+          height: 240,
+          colorDark: "#1f2430",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+
+        useShoppingCode.classList.remove("disabled");
+        useShoppingCode.removeAttribute("aria-disabled");
+        useShoppingCode.href = `/qr-scanner.html?code=${encodeURIComponent(payload)}`;
+        showAlert("Success: Shopping scan code generated");
+      });
+
+      document.querySelector("#copyShoppingCode").addEventListener("click", async () => {
+        if (!shoppingPayload.value) {
+          showAlert("Generate a scan code first", "warning");
+          return;
+        }
+        await navigator.clipboard.writeText(shoppingPayload.value);
+        showAlert("Success: Scan code copied");
+      });
+    </script>
+  </body>
+</html>

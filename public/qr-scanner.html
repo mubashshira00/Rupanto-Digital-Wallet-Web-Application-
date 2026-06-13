@@ -1,0 +1,116 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Scan Code Payment - Rupanto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="app-style.css">
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="/index.html">Rupanto</a>
+        <div class="ms-auto d-flex gap-2">
+          <a class="btn btn-light btn-sm" href="/qr-payment.html">Generate QR</a>
+          <a class="btn btn-outline-light btn-sm" href="/login.html">Login</a>
+        </div>
+      </div>
+    </nav>
+    <main class="container page-shell">
+      <div class="row g-4 justify-content-center">
+        <div class="col-lg-7">
+          <div class="card stat-card">
+            <div class="card-body p-4">
+              <h1 class="h3 fw-bold text-green mb-2">Pay With Scan Code</h1>
+              <p class="text-muted">Paste the Rupanto payment scan code from a merchant, review the details, then confirm payment.</p>
+              <div id="alertBox"></div>
+              <label class="form-label mt-2">Scan Code</label>
+              <textarea class="form-control" id="scanResult" rows="5" placeholder="Example: RUPANTO:01700000000:250:Invoice%20123"></textarea>
+              <button class="btn btn-green w-100 mt-3" id="parseBtn" type="button">Check Scan Code</button>
+              <p class="text-muted small mt-3 mb-0">Use the code copied from the Generate QR page. Camera scanning is not required.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="card stat-card">
+            <div class="card-body p-4">
+              <h2 class="h4 fw-bold mb-3">Payment Details</h2>
+              <div class="mb-3">
+                <label class="form-label">Merchant Phone</label>
+                <input class="form-control" id="merchantPhone" readonly>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Amount</label>
+                <input class="form-control" id="amount" readonly>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Note</label>
+                <input class="form-control" id="note" readonly>
+              </div>
+              <button class="btn btn-green w-100" id="payBtn" type="button" disabled>Pay Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="app.js"></script>
+    <script>
+      let paymentData = null;
+
+      function showPayment(decodedText) {
+        document.querySelector("#scanResult").value = decodedText;
+        try {
+          const parts = decodedText.split(':');
+          if ((parts.length !== 3 && parts.length !== 4) || parts[0] !== 'RUPANTO') {
+            throw new Error("This is not a valid Rupanto payment QR");
+          }
+          const merchantPhone = parts[1];
+          const amount = Number(parts[2]);
+          const note = parts[3] ? decodeURIComponent(parts[3]) : "QR merchant payment";
+          if (!merchantPhone || !Number.isInteger(amount) || amount <= 0) {
+            throw new Error("QR payment data is incomplete");
+          }
+          paymentData = { merchantPhone, amount, note };
+          document.querySelector("#merchantPhone").value = merchantPhone;
+          document.querySelector("#amount").value = money(amount);
+          document.querySelector("#note").value = note;
+          document.querySelector("#payBtn").disabled = false;
+          showAlert("Success: Rupanto scan code checked");
+        } catch (error) {
+          paymentData = null;
+          document.querySelector("#payBtn").disabled = true;
+          showAlert(`Error: ${error.message}`, "danger");
+        }
+      }
+
+      document.querySelector("#parseBtn").addEventListener("click", () => {
+        const text = document.querySelector("#scanResult").value.trim();
+        if (!text) {
+          showAlert("Paste scan code first", "warning");
+          return;
+        }
+        showPayment(text);
+      });
+      document.querySelector("#payBtn").addEventListener("click", async () => {
+        if (!paymentData) return;
+        try {
+          await api.post("/qr-pay", {
+            merchantPhone: paymentData.merchantPhone,
+            amount: paymentData.amount,
+            note: paymentData.note || "QR merchant payment"
+          });
+          showAlert("Success: QR payment complete");
+          document.querySelector("#payBtn").disabled = true;
+        } catch (error) {
+          showAlert(`Error: ${error.message}`, "danger");
+        }
+      });
+
+      const codeFromUrl = new URLSearchParams(window.location.search).get("code");
+      if (codeFromUrl) {
+        showPayment(codeFromUrl);
+      }
+    </script>
+  </body>
+</html>

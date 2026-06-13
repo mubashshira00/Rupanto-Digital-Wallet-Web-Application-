@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo - Add Balance</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="app-style.css">
+</head>
+<body class="auth-bg">
+  <main class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <h1 class="h3 text-green fw-bold mb-3">Demo Add Balance</h1>
+            <div id="alertBox"></div>
+            <div id="resultBox"></div>
+            <button class="btn btn-green w-100 mb-2" onclick="addBalance('lipi', 5000)">Add 5000 tk to Lipi</button>
+            <button class="btn btn-green w-100 mb-2" onclick="addBalance('Jarin Tabassum', 1000)">Add 1000 tk to Jarin Tabassum</button>
+            <button class="btn btn-green w-100 mb-2" onclick="addBalance('Mubashshira Haroon', 1000)">Add 1000 tk to Mubashshira Haroon</button>
+            <button class="btn btn-green w-100 mb-2" onclick="addBalance('Misfa Rabby', 800)">Add 800 tk to Misfa Rabby</button>
+            <button class="btn btn-outline-secondary w-100 mt-3" onclick="window.location.href='/'">Back Home</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    async function addBalance(name, amount) {
+      try {
+        const response = await fetch('/demo/add-balance', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, amount })
+        });
+        const data = await response.json();
+        
+        if (response.ok) {
+          showAlert(`✅ Success: ${data.message}`, 'success');
+          const result = document.querySelector('#resultBox');
+          result.innerHTML += `<div class="alert alert-success mt-2">${data.message}</div>`;
+        } else {
+          showAlert(`❌ Error: ${data.message}`, 'danger');
+        }
+      } catch (error) {
+        showAlert(`Error: ${error.message}`, 'danger');
+      }
+    }
+
+    // Auto-add all balances on load
+    async function addAllBalances() {
+      const balances = [
+        { name: 'lipi', amount: 5000 },
+        { name: 'Jarin Tabassum', amount: 1000 },
+        { name: 'Mubashshira Haroon', amount: 1000 },
+        { name: 'Misfa Rabby', amount: 800 }
+      ];
+
+      for (const balance of balances) {
+        try {
+          const response = await fetch('/demo/add-balance', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(balance)
+          });
+          const data = await response.json();
+          
+          const result = document.querySelector('#resultBox');
+          if (response.ok) {
+            result.innerHTML += `<div class="alert alert-success mt-2">✅ ${data.message}</div>`;
+          } else {
+            result.innerHTML += `<div class="alert alert-warning mt-2">⚠️ ${data.message}</div>`;
+          }
+        } catch (error) {
+          const result = document.querySelector('#resultBox');
+          result.innerHTML += `<div class="alert alert-danger mt-2">❌ Error with ${balance.name}</div>`;
+        }
+      }
+    }
+
+    window.addEventListener('load', addAllBalances);
+  </script>
+</body>
+</html>
